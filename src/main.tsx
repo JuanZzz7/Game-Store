@@ -1,5 +1,15 @@
-import { render } from 'preact'
-import './index.css'
-import { App } from './app.tsx'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/unbounded'
+import '@fontsource-variable/manrope'
+import '@fontsource-variable/jetbrains-mono'
+import './styles/tokens.css'
+import './styles/base.css'
+import './features/fx/fx.css'
+import { App } from './App'
 
-render(<App />, document.getElementById('app')!)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)

@@ -1,0 +1,55 @@
+/* Meteorito que vuela hasta el carrito (ver cartMeteor.ts). */
+.cart-meteor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: var(--z-fly);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.cart-meteor__head {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fff8ec;
+  box-shadow:
+    0 0 6px 2px #fff,
+    0 0 16px 6px var(--ember),
+    0 0 36px 12px var(--ember-glow);
+}
+
+.cart-meteor__tail {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  width: var(--tail, 60px);
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, rgba(255, 140, 60, 0.35) 40%, var(--ember) 80%, #fff);
+  filter: blur(0.6px);
+  transform-origin: right center;
+}
+
+.cart-meteor.is-impact .cart-meteor__head {
+  animation: cartMeteorImpact 400ms var(--ease-out) forwards;
+}
+.cart-meteor.is-impact .cart-meteor__tail {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+@keyframes cartMeteorImpact {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}

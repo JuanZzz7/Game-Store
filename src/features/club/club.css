@@ -1,0 +1,455 @@
+/* ==========================================================================
+   Club Galáctico: banda ancha con el texto y el formulario a la izquierda y
+   la luna llena del login a la derecha, ahora con una órbita fina y un
+   satélite ámbar que la recorre despacio. Brillo blanco y hielo, sin violeta.
+   ========================================================================== */
+
+.club-band {
+  --moon: clamp(120px, 40vw, 160px);
+  position: relative;
+  display: grid;
+  gap: var(--s-6);
+  padding: clamp(24px, 5vw, 72px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(ellipse 60% 70% at 82% 45%, rgba(138, 230, 255, 0.09), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 10% 110%, rgba(60, 200, 242, 0.06), transparent 70%),
+    linear-gradient(165deg, var(--night-3) 0%, var(--night-2) 38%, var(--night-1) 100%);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Línea de luz en el borde superior, como el filo de la atmósfera. */
+.club-band::before {
+  content: '';
+  position: absolute;
+  inset: 0 10% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138, 230, 255, 0.5), transparent);
+  pointer-events: none;
+}
+
+/* ---------- Texto ---------- */
+
+.club-copy {
+  display: grid;
+  align-content: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.club-title {
+  font-size: var(--fs-h2);
+  margin-top: var(--s-1);
+  max-width: 16ch;
+}
+
+.club-lead {
+  color: var(--ink-2);
+  max-width: 44ch;
+  font-size: var(--fs-lg);
+}
+
+.club-benefits {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.club-benefits li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.club-benefit-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-ice);
+  background: rgba(138, 230, 255, 0.06);
+  color: var(--ice);
+}
+.club-benefit-icon svg {
+  display: block;
+}
+
+/* ---------- Formulario ---------- */
+
+.club-action {
+  margin-top: var(--s-4);
+  min-width: 0;
+}
+
+.club-form {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.club-label {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.club-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.club-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-md);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+.club-input::placeholder {
+  color: var(--ink-3);
+}
+.club-input:hover {
+  border-color: rgba(170, 190, 235, 0.4);
+}
+.club-input:focus {
+  outline: none;
+}
+.club-input:focus-visible,
+.club-input:focus {
+  border-color: var(--ice);
+  background: rgba(138, 230, 255, 0.05);
+  box-shadow: 0 0 0 4px rgba(138, 230, 255, 0.16);
+}
+.club-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.club-input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 4px rgba(255, 123, 123, 0.16);
+}
+.club-input:read-only {
+  opacity: 0.7;
+}
+
+.club-submit {
+  flex: none;
+}
+
+.club-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: club-spin 700ms linear infinite;
+}
+@keyframes club-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.club-error {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.club-hint {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Confirmación ---------- */
+
+.club-done {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(74, 222, 155, 0.35);
+  background: rgba(74, 222, 155, 0.06);
+  animation: club-done-in var(--t-slow) var(--ease-out) both;
+}
+.club-done:focus-visible {
+  outline-offset: 4px;
+}
+.club-done-icon {
+  flex: none;
+  color: var(--ok);
+  margin-top: 1px;
+}
+.club-done-icon svg {
+  display: block;
+}
+.club-done-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+.club-done-text {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.club-done-text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes club-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ==========================================================================
+   Luna, órbita y satélite
+   ========================================================================== */
+
+.club-sky {
+  position: relative;
+  order: -1;
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--moon) * 1.45);
+}
+
+.club-star {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8), 0 0 12px rgba(138, 230, 255, 0.5);
+  opacity: 0.35;
+  animation: club-twinkle 4.2s ease-in-out var(--d) infinite alternate;
+}
+@keyframes club-twinkle {
+  to {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.club-moon-system {
+  --rx: calc(var(--moon) * 0.775);
+  --ry: calc(var(--moon) * 0.18);
+  position: relative;
+  width: var(--moon);
+  height: var(--moon);
+}
+
+/* Halo exterior: respira con opacidad, no con sombras animadas. */
+.club-moon-system::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(138, 230, 255, 0.14) 32%,
+    rgba(138, 230, 255, 0.04) 52%,
+    transparent 68%
+  );
+  animation: club-breathe 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes club-breathe {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.club-moon {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 30% 22% at 63% 40%, rgba(132, 144, 170, 0.26), transparent 72%),
+    radial-gradient(ellipse 24% 18% at 38% 66%, rgba(132, 144, 170, 0.2), transparent 72%),
+    radial-gradient(ellipse 18% 14% at 70% 72%, rgba(132, 144, 170, 0.16), transparent 72%),
+    radial-gradient(circle at 34% 30%, #ffffff 0%, #eef1f7 26%, #d4dae6 56%, #aab3c6 84%, #8f99ae 100%);
+  box-shadow:
+    inset calc(var(--moon) * -0.08) calc(var(--moon) * -0.06) calc(var(--moon) * 0.16) rgba(28, 38, 68, 0.5),
+    inset 3px 3px 8px rgba(255, 255, 255, 0.7),
+    0 0 calc(var(--moon) * 0.18) rgba(255, 255, 255, 0.4),
+    0 0 calc(var(--moon) * 0.45) rgba(138, 230, 255, 0.22);
+}
+
+.club-crater {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 62%, rgba(160, 170, 192, 0.55), rgba(124, 135, 160, 0.4));
+  box-shadow:
+    inset 2px 2px 4px rgba(56, 66, 92, 0.38),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.55);
+}
+.club-crater--1 {
+  top: 24%;
+  left: 36%;
+  width: 22%;
+  height: 22%;
+}
+.club-crater--2 {
+  top: 54%;
+  left: 24%;
+  width: 14%;
+  height: 14%;
+}
+.club-crater--3 {
+  top: 50%;
+  left: 54%;
+  width: 17%;
+  height: 17%;
+}
+.club-crater--4 {
+  top: 72%;
+  left: 60%;
+  width: 8%;
+  height: 8%;
+  opacity: 0.8;
+}
+
+/* Órbita: elipse fina inclinada. La mitad trasera queda bajo la luna y la
+   delantera por encima, así el anillo parece rodearla de verdad. */
+.club-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--rx) * 2);
+  height: calc(var(--ry) * 2);
+  border-radius: 50%;
+  border: 1px solid rgba(138, 230, 255, 0.32);
+  transform: translate(-50%, -50%) rotate(-16deg);
+  pointer-events: none;
+}
+.club-orbit--back {
+  z-index: 0;
+  border-color: rgba(138, 230, 255, 0.18);
+}
+.club-orbit--front {
+  z-index: 2;
+  clip-path: inset(50% -2px -2px -2px);
+}
+
+/* Satélite: dos movimientos senoidales desfasados un cuarto de vuelta
+   dibujan la elipse (X e Y por separado). Vuelta completa: 28 s. */
+.club-sat-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+.club-sat-x {
+  /* Posición fija para movimiento reducido: en la mitad delantera. */
+  transform: translateX(calc(var(--moon) * 0.5));
+  animation: club-sat-x 14s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+.club-sat-y {
+  transform: translateY(calc(var(--moon) * 0.137));
+  animation: club-sat-y 14s cubic-bezier(0.37, 0, 0.63, 1) -7s infinite alternate;
+}
+.club-sat {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #fff3df;
+  box-shadow: 0 0 6px 1px var(--ember), 0 0 14px 3px var(--ember-glow);
+  /* Se apaga al pasar por detrás del disco de la luna. */
+  animation: club-sat-hide 14s linear -7s infinite alternate;
+}
+@keyframes club-sat-x {
+  from {
+    transform: translateX(calc(var(--rx) * -1));
+  }
+  to {
+    transform: translateX(var(--rx));
+  }
+}
+@keyframes club-sat-y {
+  from {
+    transform: translateY(calc(var(--ry) * -1));
+  }
+  to {
+    transform: translateY(var(--ry));
+  }
+}
+@keyframes club-sat-hide {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  28%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-star,
+  .club-moon-system::before,
+  .club-sat-x,
+  .club-sat-y,
+  .club-sat,
+  .club-spinner,
+  .club-done {
+    animation: none !important;
+  }
+  .club-star {
+    opacity: 0.7;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 479px) {
+  .club-submit {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .club-band {
+    --moon: clamp(200px, 20vw, 260px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .club-sky {
+    order: 0;
+    min-height: calc(var(--moon) * 1.9);
+  }
+}

@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Pie: columnas de enlaces, la marca NEXUS gigante hundiéndose bajo el
+   horizonte con un meteorito ocasional detrás, y la fila legal.
+   ========================================================================== */
+
+.footer {
+  position: relative;
+  margin-top: auto;
+  padding-top: clamp(56px, 7vw, 96px);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(7, 11, 23, 0) 0%, rgba(3, 5, 11, 0.7) 100%);
+}
+
+/* ---------- Columnas ---------- */
+
+.footer-top {
+  display: grid;
+  gap: var(--s-7);
+}
+
+.footer-brand {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.footer-brand p {
+  color: var(--ink-2);
+  max-width: 32ch;
+}
+
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  justify-self: start;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.footer-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-ice);
+  background: rgba(138, 230, 255, 0.06);
+  color: var(--ice);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.footer-logo-mark svg {
+  display: block;
+}
+.footer-logo:hover .footer-logo-mark {
+  transform: translateY(-1px);
+}
+.footer-logo:active .footer-logo-mark {
+  transform: scale(0.94);
+}
+
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-5);
+}
+
+.footer-col-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--s-2);
+}
+
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Enlace con subrayado que se dibuja de izquierda a derecha. */
+.footer-link,
+.footer-top-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+  transition: color var(--t-fast) var(--ease-out);
+}
+.footer-link::after,
+.footer-top-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: var(--ice);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-med) var(--ease-out);
+}
+.footer-link:hover,
+.footer-top-btn:hover {
+  color: var(--ink);
+}
+.footer-link:hover::after,
+.footer-top-btn:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.footer-link:active,
+.footer-top-btn:active {
+  color: var(--ice);
+}
+
+/* ---------- Marca gigante ---------- */
+
+.footer-mark {
+  position: relative;
+  margin-top: clamp(48px, 7vw, 96px);
+  overflow: hidden;
+  container-type: inline-size;
+  /* El horizonte: línea fina donde se hunden las letras. */
+  border-bottom: 1px solid var(--line-strong);
+}
+.footer-mark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138, 230, 255, 0.55), transparent);
+}
+
+.footer-mark-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.footer-mark-svg text {
+  font-family: var(--font-display);
+  font-size: 228px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Meteorito ocasional que cruza detrás de la marca (cada 9 s). */
+.footer-meteor {
+  position: absolute;
+  top: -12%;
+  left: 0;
+  z-index: 0;
+  width: clamp(90px, 16cqw, 220px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(138, 230, 255, 0.5) 60%, #fff 96%);
+  filter: drop-shadow(0 0 6px var(--ember-glow));
+  opacity: 0;
+  transform-origin: left center;
+  animation: footer-meteor 9s linear 2s infinite;
+}
+.footer-meteor::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #fff4e0;
+  box-shadow: 0 0 8px 2px var(--ember), 0 0 18px 4px var(--ember-glow);
+}
+@keyframes footer-meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(14deg) translateX(-30cqw);
+  }
+  2% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  18% {
+    opacity: 0;
+    transform: rotate(14deg) translateX(110cqw);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(14deg) translateX(110cqw);
+  }
+}
+
+/* ---------- Fila inferior ---------- */
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-5);
+  padding-block: var(--s-4) var(--s-5);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.footer-top-btn {
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.footer-top-btn svg {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.footer-top-btn:hover svg {
+  transform: translateY(-2px);
+}
+.footer-top-btn::after {
+  right: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-meteor {
+    animation: none !important;
+    display: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 559px) {
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 720px) {
+  .footer-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-8);
+  }
+}

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { User } from '@supabase/supabase-js'
+import { generateOAuthCsrfState } from '../utils/csrf'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
@@ -47,8 +48,66 @@ export interface NewsRecord {
 }
 
 // ==========================================
-// AUTENTICACIÓN CON GOOGLE (OAuth)
+// AUTENTICACIÓN (Email & Password + Google OAuth)
 // ==========================================
+
+export async function signInWithEmail(
+  email: string,
+  password: string
+): Promise<{ user: User | null; error: Error | null }> {
+  if (!supabase) {
+    return {
+      user: null,
+      error: new Error('Supabase no está configurado. Revisa tu archivo .env.local')
+    }
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    })
+
+    return {
+      user: data.user,
+      error: error ? new Error(error.message) : null
+    }
+  } catch (err: any) {
+    return { user: null, error: err }
+  }
+}
+
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+  fullName: string
+): Promise<{ user: User | null; error: Error | null }> {
+  if (!supabase) {
+    return {
+      user: null,
+      error: new Error('Supabase no está configurado. Revisa tu archivo .env.local')
+    }
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName
+        }
+      }
+    })
+
+    return {
+      user: data.user,
+      error: error ? new Error(error.message) : null
+    }
+  } catch (err: any) {
+    return { user: null, error: err }
+  }
+}
 
 export async function signInWithGoogle(): Promise<{ error: Error | null }> {
   if (!supabase) {
@@ -58,10 +117,24 @@ export async function signInWithGoogle(): Promise<{ error: Error | null }> {
   }
 
   try {
+    // Marcamos que se inició autenticación con Google para requerir Verificación en Dos Pasos (2FA)
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('game_store_pending_2fa', 'true')
+      window.sessionStorage.setItem('game_store_auth_provider', 'google')
+    }
+
+    // Generamos token anti-CSRF para proteger la redirección OAuth contra ataques de falsificación
+    const csrfState = generateOAuthCsrfState()
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin
+        redirectTo: window.location.origin,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account consent',
+          state: csrfState,
+        }
       }
     })
 
@@ -72,6 +145,15 @@ export async function signInWithGoogle(): Promise<{ error: Error | null }> {
 }
 
 export async function signOutUser(): Promise<{ error: Error | null }> {
+  if (typeof window !== 'undefined') {
+    window.sessionStorage.removeItem('game_store_pending_2fa')
+    window.sessionStorage.removeItem('game_store_auth_provider')
+    Object.keys(window.sessionStorage).forEach((key) => {
+      if (key.startsWith('game_store_2fa_verified_')) {
+        window.sessionStorage.removeItem(key)
+      }
+    })
+  }
   if (!supabase) return { error: null }
   const { error } = await supabase.auth.signOut()
   return { error: error ? new Error(error.message) : null }

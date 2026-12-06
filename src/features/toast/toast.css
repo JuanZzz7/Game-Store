@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Aviso flotante: píldora de cristal abajo al centro (abajo a la derecha en
+   escritorio). Entra con un rebote corto y sale en 200 ms. La región no
+   bloquea clics: solo la píldora recibe eventos.
+   ========================================================================== */
+
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast);
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Todos los avisos comparten celda: el que sale y el que entra se cruzan. */
+.toast {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px 20px 10px 14px;
+  border-radius: 24px;
+  border: 1px solid var(--line-strong);
+  background: var(--glass-strong);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -16px rgba(0, 0, 0, 0.9);
+  color: var(--ink);
+  pointer-events: auto;
+  animation: toast-in 420ms var(--ease-spring) both;
+}
+.toast.is-leaving {
+  pointer-events: none;
+  animation: toast-out 200ms var(--ease-out) both;
+}
+
+.toast-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ice);
+}
+.toast-icon svg {
+  display: block;
+}
+.toast--success {
+  border-color: rgba(74, 222, 155, 0.3);
+}
+.toast--success .toast-icon {
+  color: var(--ok);
+}
+
+.toast-text {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none !important;
+  }
+  .toast.is-leaving {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .toast-region {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    justify-items: end;
+    max-width: min(420px, calc(100vw - 48px));
+    transform: none;
+  }
+}
+
+/* Con el carrito abierto, el aviso sube arriba para no tapar el total ni el botón de pago. */
+body:has(.cart-root[data-state='open']) .toast-region {
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+@media (min-width: 900px) {
+  body:has(.cart-root[data-state='open']) .toast-region {
+    left: 24px;
+    right: auto;
+    justify-items: start;
+  }
+}

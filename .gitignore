@@ -25,3 +25,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Skills y contexto de agentes de IA (se quedan en local, no se suben)
+.agents/
+.claude/
+.cursor/
+.windsurf/
+.taste-skill/
+skills/
+skills-lock.json
+docs/superpowers/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.cursorrules
+.github/copilot-instructions.md

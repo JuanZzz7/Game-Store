@@ -85,8 +85,8 @@ VALUES
   ('g3', 'Helldivers 2 - Galactic Edition', 'Shooter Cooperativo', 'Shooter', ARRAY['PC', 'PS5'], 4.7, 31.99, 39.99, 20, 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=700&q=80'),
   ('g4', 'Hollow Knight: Silksong', 'Metroidvania / Aventura', 'Aventura', ARRAY['PC', 'Switch', 'PS5', 'XSX'], 5.0, 19.99, 24.99, 20, 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=700&q=80'),
   ('g5', 'Final Fantasy VII Rebirth', 'JRPG / Fantasía', 'RPG', ARRAY['PS5', 'PC'], 4.9, 48.99, 69.99, 30, 'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?auto=format&fit=crop&w=700&q=80'),
-  ('g6', 'Star Wars Jedi: Survivor', 'Acción / Aventura Espacial', 'Sci-Fi', ARRAY['PC', 'PS5', 'XSX'], 4.6, 27.99, 69.99, 60, 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=700&q=80'),
-  ('g7', 'DOOM: The Dark Ages', 'Fast-Paced FPS', 'Shooter', ARRAY['PC', 'PS5', 'XSX'], 4.9, 59.99, 69.99, 15, 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=700&q=80'),
+  ('g6', 'Star Wars Jedi: Survivor', 'Acción / Aventura Espacial', 'Sci-Fi', ARRAY['PC', 'PS5', 'XSX'], 4.6, 27.99, 69.99, 60, 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80'),
+  ('g7', 'DOOM: The Dark Ages', 'Fast-Paced FPS', 'Shooter', ARRAY['PC', 'PS5', 'XSX'], 4.9, 59.99, 69.99, 15, 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=700&q=80'),
   ('g8', 'Black Myth: Wukong', 'Acción / Mitología', 'Acción', ARRAY['PC', 'PS5'], 4.8, 49.99, 59.99, 17, 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=700&q=80')
 ON CONFLICT (id) DO NOTHING;
 
@@ -96,3 +96,4 @@ VALUES
   ('n2', 'PlayStation y Xbox confirman los grandes títulos exclusivos que llegarán a inicios del próximo año', 'Industria', '15 Noviembre 2026', 'Desde nuevas sagas galácticas hasta secuelas esperadas, ambas compañías adelantan fechas de lanzamiento y compatibilidad cruzada.', 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=700&q=80'),
   ('n3', 'Torneo Mundial de Esports reparte bolsa histórica de 15 millones de dólares en la gran final', 'Esports', '12 Noviembre 2026', 'Más de 3.2 millones de espectadores simultáneos siguieron la intensa final que coronó a los campeones mundiales de shooters tácticos.', 'https://images.unsplash.com/photo-1542751110-97427bbecf20?auto=format&fit=crop&w=700&q=80')
 ON CONFLICT (id) DO NOTHING;
+
