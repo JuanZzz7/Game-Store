@@ -1,0 +1,753 @@
+/* ==========================================================================
+   Hero "Destacado": arte a sangre a la derecha que se disuelve en el cielo,
+   lluvia de meteoritos entre el arte y el texto, oferta con cuenta atrás.
+
+   Coreografía de entrada (una vez, al cargar):
+     arte 0 ms (1200 ms, escala 1.06 → 1 + desenfoque) → eyebrow 150 → título 210
+     → meta 330 → descripción 400 → oferta 460 → botones 510 → selector 640.
+   Cambio de juego (clic del usuario, nunca automático):
+     arte nuevo se funde encima del anterior (escala 1.04 → 1, 700 ms);
+     texto sale hacia arriba a la vez (170 ms) y entra escalonado (0/40/80/115/145/170 ms).
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + clamp(16px, 4.5vh, 56px));
+  padding-bottom: clamp(20px, 4vh, 40px);
+  overflow-x: clip;
+}
+
+/* ---------- Arte ---------- */
+
+.hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Se disuelve hacia la izquierda, abajo y, un poco, bajo la barra. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 58%),
+    linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.6) 18%, #000 42%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, #000 22%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 58%),
+    linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.6) 18%, #000 42%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, #000 22%);
+  mask-composite: intersect;
+}
+/* Velo nocturno: baja el arte al tono del cielo. */
+.hero-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 80% 30%, transparent 40%, rgba(3, 5, 11, 0.45) 100%),
+    linear-gradient(180deg, rgba(3, 5, 11, 0.1), rgba(3, 5, 11, 0.35));
+}
+.hero-art__layer {
+  position: absolute;
+  inset: 0;
+}
+.hero-art__layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 40%;
+}
+
+.hero-art__layer.is-intro {
+  animation: heroArtIn 1200ms var(--ease-out) both;
+  animation-play-state: paused;
+}
+.hero-art__layer.is-intro.is-loaded {
+  animation-play-state: running;
+}
+.hero-art__layer.is-swap {
+  animation: heroArtSwap 700ms var(--ease-out) both;
+}
+
+@keyframes heroArtIn {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes heroArtSwap {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Horizonte de brasa: un resplandor tenue en el borde inferior del arte. */
+.hero-horizon {
+  position: absolute;
+  left: 30%;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(55% 75% at 68% 100%, rgba(255, 138, 61, 0.15), rgba(255, 138, 61, 0.04) 50%, transparent 78%);
+}
+.hero-horizon::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 184, 92, 0.4) 55%, rgba(255, 184, 92, 0.12));
+}
+
+/* ---------- Lluvia de meteoritos ---------- */
+
+.meteor-shower {
+  --angle: -32deg;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.meteor {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: var(--tail);
+  height: 2px;
+  border-radius: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(138, 230, 255, 0.55) 16%,
+    rgba(138, 230, 255, 0.12) 58%,
+    transparent
+  );
+  opacity: 0;
+  animation: meteorFall var(--cycle) linear var(--delay) infinite both;
+  will-change: transform, opacity;
+}
+/* Cabeza brillante */
+.meteor::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 6px 2px #fff,
+    0 0 14px 4px var(--ice-glow);
+}
+.meteor--ember {
+  background: linear-gradient(
+    90deg,
+    #fff8ec,
+    rgba(255, 184, 92, 0.6) 16%,
+    rgba(255, 138, 61, 0.14) 58%,
+    transparent
+  );
+}
+.meteor--ember::before {
+  background: #fff8ec;
+  box-shadow:
+    0 0 6px 2px #fff,
+    0 0 14px 5px var(--ember),
+    0 0 28px 8px var(--ember-glow);
+}
+
+/* El trazo ocupa el primer 26 % del ciclo; el resto, cielo en calma. */
+@keyframes meteorFall {
+  0% {
+    transform: rotate(var(--angle)) translateX(0);
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.6, 1);
+  }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.9;
+  }
+  26% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(calc(var(--dist) * -1));
+  }
+  100% {
+    transform: rotate(var(--angle)) translateX(calc(var(--dist) * -1));
+  }
+}
+
+.meteor-shower[data-paused] .meteor:not(.meteor--spawn) {
+  animation-play-state: paused;
+}
+
+/* Meteorito lanzado con un clic desde el puntero */
+.meteor--spawn {
+  top: var(--y);
+  left: var(--x);
+  width: 160px;
+  animation: meteorSpawn 1100ms var(--ease-out) both;
+}
+@keyframes meteorSpawn {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(-440px);
+  }
+}
+
+/* ---------- Contenido ---------- */
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(28px, 5vh, 56px);
+}
+
+.hero-copy {
+  align-self: center;
+  max-width: 620px;
+  min-width: 0;
+}
+
+.hero-title {
+  margin-top: 18px;
+  max-width: 13ch;
+  font-size: min(var(--fs-h1), 7.2svh);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 20px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.hero-meta__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.hero-meta__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.hero-meta__star {
+  display: inline-flex;
+  color: var(--ice);
+}
+.hero-meta__platforms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.hero-desc {
+  margin-top: 16px;
+  max-width: 46ch;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* Precio + cuenta atrás */
+.hero-offer {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-top: 32px;
+}
+.hero-price__was {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-sm);
+}
+.hero-price__now {
+  margin-top: 6px;
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.875rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.hero-offer__rule {
+  align-self: stretch;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line-strong) 30%, var(--line-strong) 70%, transparent);
+}
+
+.hero-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hero-countdown__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+.hero-countdown__pulse {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 8px var(--ember-glow);
+}
+.hero-countdown__pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ember);
+  animation: heroPulse 2s var(--ease-out) infinite;
+}
+@keyframes heroPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.hero-countdown__digits {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.hero-countdown__group {
+  display: inline-flex;
+  align-items: baseline;
+}
+.hero-countdown__seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.hero-countdown__num {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  font-weight: 600;
+  color: var(--ink);
+}
+.hero-countdown__unit {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.hero-countdown__sep {
+  margin-inline: 10px;
+  color: var(--ink-3);
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.hero-cta__icon,
+.hero-cta__arrow {
+  display: inline-flex;
+}
+.hero-cta__arrow {
+  transition: transform var(--t-med) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .hero-cta__arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- Selector de destacados ---------- */
+
+.hero-tabs {
+  justify-self: end;
+  width: min(100%, 800px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  animation: heroRise 760ms var(--ease-out) 640ms both;
+}
+
+.hero-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    border-color var(--t-med) var(--ease-out),
+    background-color var(--t-med) var(--ease-out);
+}
+/* Línea de hielo que marca el destacado elegido */
+.hero-tab::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ice);
+  box-shadow: 0 0 12px var(--ice-glow);
+  transform: scaleX(0);
+  transition: transform var(--t-slow) var(--ease-out);
+}
+.hero-tab[aria-selected='true'] {
+  border-color: var(--line-ice);
+  background: rgba(14, 26, 48, 0.78);
+}
+.hero-tab[aria-selected='true']::before {
+  transform: scaleX(1);
+}
+.hero-tab:active {
+  transform: scale(0.98);
+  transition-duration: 80ms;
+}
+
+.hero-tab__thumb {
+  display: block;
+  aspect-ratio: 76 / 48;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.hero-tab__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
+  border-radius: inherit;
+  opacity: 0.72;
+  transition:
+    transform var(--t-slow) var(--ease-out),
+    opacity var(--t-med) var(--ease-out);
+}
+.hero-tab[aria-selected='true'] .hero-tab__thumb img {
+  opacity: 1;
+}
+
+.hero-tab__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hero-tab__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-2);
+  transition: color var(--t-med) var(--ease-out);
+}
+.hero-tab[aria-selected='true'] .hero-tab__title {
+  color: var(--ink);
+}
+.hero-tab__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.hero-tab__discount {
+  color: var(--ember);
+  font-weight: 700;
+}
+.hero-tab__price {
+  color: var(--ink-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-tab:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+  }
+  .hero-tab[aria-selected='true']:hover {
+    border-color: var(--line-ice);
+  }
+  .hero-tab:hover .hero-tab__thumb img {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  .hero-tab:hover .hero-tab__title {
+    color: var(--ink);
+  }
+}
+
+/* ---------- Coreografía del texto ---------- */
+
+.hero-line {
+  animation: heroRise var(--rise-dur, 760ms) var(--ease-out) both;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-dist, 16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes heroLeave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Entrada al cargar: el título y el eyebrow forman un solo golpe; huecos cada vez menores. */
+.hero-copy.is-intro .hero-line:nth-child(1) {
+  animation-delay: 150ms;
+}
+.hero-copy.is-intro .hero-line:nth-child(2) {
+  animation-delay: 210ms;
+  --rise-dur: 860ms;
+}
+.hero-copy.is-intro .hero-line:nth-child(3) {
+  animation-delay: 330ms;
+}
+.hero-copy.is-intro .hero-line:nth-child(4) {
+  animation-delay: 400ms;
+}
+.hero-copy.is-intro .hero-line:nth-child(5) {
+  animation-delay: 460ms;
+}
+.hero-copy.is-intro .hero-line:nth-child(6) {
+  animation-delay: 510ms;
+}
+
+/* Cambio de juego: entrada corta y escalonada (~40 ms). */
+.hero-copy.is-swap .hero-line {
+  --rise-dist: 12px;
+  --rise-dur: 460ms;
+}
+.hero-copy.is-swap .hero-line:nth-child(2) {
+  animation-delay: 40ms;
+}
+.hero-copy.is-swap .hero-line:nth-child(3) {
+  animation-delay: 80ms;
+}
+.hero-copy.is-swap .hero-line:nth-child(4) {
+  animation-delay: 115ms;
+}
+.hero-copy.is-swap .hero-line:nth-child(5) {
+  animation-delay: 145ms;
+}
+.hero-copy.is-swap .hero-line:nth-child(6) {
+  animation-delay: 170ms;
+}
+
+/* Salida: todo a la vez, más corta que la entrada. */
+.hero-copy.is-leaving .hero-line {
+  animation: heroLeave 170ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1200px) {
+  .hero-copy {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 900px) {
+  /* El arte pasa detrás del texto, más oscuro. */
+  .hero-art {
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000 28%, #000 42%, transparent 94%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000 28%, #000 42%, transparent 94%);
+  }
+  .hero-art::after {
+    background: linear-gradient(180deg, rgba(3, 5, 11, 0.5) 0%, rgba(3, 5, 11, 0.72) 40%, rgba(3, 5, 11, 0.9) 100%);
+  }
+  .hero-art__layer img {
+    object-position: 65% 30%;
+  }
+  .hero-horizon {
+    left: 0;
+    height: 30%;
+  }
+  .hero-copy {
+    max-width: 100%;
+    align-self: end;
+  }
+  .hero-tabs {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-tabs {
+    gap: 8px;
+  }
+  .hero-tab {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    padding: 8px;
+    border-radius: var(--r-md);
+  }
+  .hero-tab::before {
+    left: 12px;
+    right: 12px;
+  }
+  .hero-tab__thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+  }
+  .hero-tab__title {
+    -webkit-line-clamp: 1;
+    font-size: var(--fs-xs);
+  }
+  .hero-tab__price {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Las plataformas bajan a su propia línea: sin punto colgando. */
+  .hero-meta > .hero-meta__dot:nth-child(4) {
+    display: none;
+  }
+  .hero-meta__platforms {
+    flex-basis: 100%;
+  }
+  .hero-desc {
+    font-size: var(--fs-md);
+  }
+  .hero-offer {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 24px;
+  }
+  .hero-offer__rule {
+    display: none;
+  }
+  .hero-countdown__sep {
+    margin-inline: 7px;
+  }
+  .hero-ctas {
+    flex-direction: column;
+    margin-top: 24px;
+  }
+  .hero-ctas .btn {
+    width: 100%;
+  }
+}
+
+/* Movimiento reducido: nada se mueve ni queda oculto; sin retrasos de entrada. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-line,
+  .hero-tabs,
+  .hero-art__layer {
+    animation-delay: 0s !important;
+  }
+  .hero-countdown__pulse::after {
+    display: none;
+  }
+  .meteor-shower {
+    display: none;
+  }
+}

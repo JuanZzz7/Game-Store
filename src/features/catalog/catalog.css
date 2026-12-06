@@ -1,0 +1,581 @@
+/* ==========================================================================
+   Catálogo: cabecera, barra de filtros, rejilla y tarjeta de juego.
+   ========================================================================== */
+
+.catalog .section-head {
+  margin-bottom: var(--s-6);
+}
+
+.section-head .catalog__meta {
+  max-width: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  padding-bottom: 6px;
+}
+.catalog__count {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Barra de herramientas ---------- */
+
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+.catalog-toolbar__controls {
+  display: flex;
+  gap: var(--s-3);
+  flex: none;
+}
+
+/* Chips con un indicador deslizante */
+.chips-scroller {
+  --fade-l: 0px;
+  --fade-r: 0px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+.chips-scroller::-webkit-scrollbar {
+  display: none;
+}
+.chips-scroller[data-fade-start='true'] {
+  --fade-l: 32px;
+}
+.chips-scroller[data-fade-end='true'] {
+  --fade-r: 32px;
+}
+
+.chips {
+  --pill-x: 0px;
+  --pill-w: 0px;
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.025);
+  isolation: isolate;
+}
+
+.chips__pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: -1;
+  width: var(--pill-w);
+  transform: translateX(var(--pill-x));
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-ice);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(138, 230, 255, 0.22), transparent 70%),
+    rgba(138, 230, 255, 0.08);
+  box-shadow: 0 0 24px -6px var(--ice-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.chips[data-ready='true'] .chips__pill {
+  transition:
+    transform 340ms var(--ease-out),
+    width 340ms var(--ease-out);
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-med) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.chip[aria-pressed='true'] {
+  color: var(--ink);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--r-pill);
+}
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--ink);
+  }
+}
+
+/* Buscador */
+.search-field,
+.select-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-field {
+  width: clamp(220px, 22vw, 300px);
+}
+.search-field__icon {
+  position: absolute;
+  left: 16px;
+  color: var(--ink-3);
+  pointer-events: none;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.search-field:focus-within .search-field__icon {
+  color: var(--ice);
+}
+
+.search-field__input,
+.select-field__input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+}
+.search-field__input {
+  padding: 0 48px 0 44px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-field__input::placeholder {
+  color: var(--ink-3);
+}
+.search-field__input::-webkit-search-cancel-button,
+.search-field__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-field__input:focus-visible,
+.select-field__input:focus-visible {
+  outline: none;
+  border-color: var(--line-ice);
+  background: rgba(138, 230, 255, 0.05);
+  box-shadow: 0 0 0 3px rgba(138, 230, 255, 0.18);
+}
+@media (hover: hover) {
+  .search-field__input:hover,
+  .select-field__input:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.search-field__clear {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.search-field__clear:hover {
+  color: var(--ink);
+  background: rgba(138, 230, 255, 0.08);
+}
+.search-field__clear:active {
+  transform: scale(0.92);
+}
+.search-field__clear:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--r-pill);
+}
+
+/* Orden */
+.select-field {
+  width: 228px;
+}
+.select-field__input {
+  padding: 0 44px 0 20px;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.select-field__input option {
+  background: var(--night-2);
+  color: var(--ink);
+}
+.select-field__icon {
+  position: absolute;
+  right: 18px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* ---------- Rejilla ---------- */
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(clamp(240px, 20vw, 280px), 100%), 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.catalog-grid__item {
+  display: flex;
+  min-width: 0;
+}
+
+/* Oleada al cambiar un filtro: corta, con huecos que se acortan y tope de 240 ms. */
+.catalog-grid__item.is-entering {
+  animation: catalog-enter 380ms var(--ease-out) var(--enter-delay, 0ms) both;
+}
+@keyframes catalog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Tarjeta ---------- */
+
+.game-card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(19, 27, 51, 0.72), rgba(10, 15, 31, 0.78));
+  box-shadow: var(--shadow-1);
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    border-color var(--t-med) var(--ease-out),
+    box-shadow var(--t-med) var(--ease-out);
+}
+
+/* Luz de estrella que sigue al cursor */
+.game-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(138, 230, 255, 0.11), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+.game-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.game-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+/* Funde la parte baja de la imagen con el cuerpo de la tarjeta */
+.game-card__media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, rgba(7, 11, 23, 0.55));
+  pointer-events: none;
+}
+
+.game-card__discount {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  box-shadow: 0 6px 18px -6px var(--ember-glow);
+}
+
+.game-card__rating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--r-pill);
+  background: rgba(3, 5, 11, 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.game-card__rating svg {
+  color: var(--ember);
+  fill: var(--ember);
+}
+
+.game-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 8px 6px;
+}
+
+.game-card__genre {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-card__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2 * 1.2em);
+  text-wrap: balance;
+}
+
+.game-card__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-card__platforms li {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+.game-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.game-card__prices {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.game-card__prices .price-old {
+  font-size: var(--fs-xs);
+}
+.game-card__prices .price {
+  font-size: var(--fs-lg);
+  white-space: nowrap;
+}
+
+/* Botón añadir: las dos etiquetas ocupan la misma celda, así el ancho no salta. */
+.game-card__add {
+  display: inline-grid;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.add-label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+.add-label--done {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(2px);
+}
+.game-card__add[data-in-cart='true'] .add-label--add {
+  opacity: 0;
+  transform: translateY(-8px);
+  filter: blur(2px);
+}
+.game-card__add[data-in-cart='true'] .add-label--done {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.add-label--done svg {
+  color: var(--ok);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-ice);
+    box-shadow: var(--shadow-2), 0 18px 40px -24px var(--ice-glow);
+  }
+  .game-card:hover::after {
+    opacity: 1;
+  }
+  .game-card:hover .game-card__media img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Estado vacío ---------- */
+
+.catalog-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-8) var(--s-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xl);
+  text-align: center;
+}
+.catalog-empty__art {
+  margin-bottom: var(--s-2);
+}
+.catalog-empty__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  max-width: 28ch;
+  overflow-wrap: anywhere;
+}
+.catalog-empty__hint {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--s-3);
+}
+
+/* Constelación (compartida con el carrito) */
+.constellation {
+  overflow: visible;
+}
+.constellation__line {
+  fill: none;
+  stroke: var(--line-ice);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.constellation__star {
+  fill: var(--ink);
+  filter: drop-shadow(0 0 4px var(--ice-glow));
+  animation: constellation-twinkle 3.2s ease-in-out infinite;
+}
+.constellation__star:nth-of-type(2) {
+  animation-delay: -1.1s;
+}
+.constellation__star:nth-of-type(4) {
+  animation-delay: -2.3s;
+}
+@keyframes constellation-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1180px) {
+  .catalog-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .catalog-toolbar__controls {
+    width: 100%;
+  }
+  .search-field {
+    flex: 1;
+    width: auto;
+  }
+  .chips-scroller {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .catalog-toolbar__controls {
+    flex-direction: column;
+  }
+  .select-field {
+    width: 100%;
+  }
+  .catalog-empty {
+    padding: var(--s-7) var(--s-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-grid__item.is-entering {
+    animation: none;
+  }
+  .constellation__star {
+    animation: none;
+  }
+  .game-card:hover,
+  .game-card:hover .game-card__media img {
+    transform: none;
+  }
+}
+
+/* En móvil, una columna: la foto apaisada evita una lista interminable. */
+@media (max-width: 560px) {
+  .game-card__media {
+    aspect-ratio: 4 / 3;
+  }
+}
