@@ -1498,3 +1498,51 @@
 .auth-csrf-badge svg {
   color: #10b981;
 }
+
+/* Botón de Google: cara propia + botón oficial transparente encima (Google Identity Services) */
+.google-gis {
+  position: relative;
+  margin-bottom: 20px;
+  border-radius: 12px;
+}
+.google-gis__face {
+  height: 46px;
+  margin-bottom: 0;
+  padding: 0 20px;
+  pointer-events: none;
+}
+/* El puntero sobre el iframe cuenta como :hover del contenedor; el foco, como :focus-within. */
+.google-gis:hover .google-gis__face {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+}
+.google-gis:active .google-gis__face {
+  transform: scale(0.985);
+}
+.google-gis:focus-within .google-gis__face {
+  outline: 2px solid #8ae6ff;
+  outline-offset: 3px;
+}
+.google-gis__slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  opacity: 0.01;
+  cursor: pointer;
+  color-scheme: normal;
+}
+.google-gis[data-status='loading'] .google-gis__face {
+  opacity: 0.6;
+}
+.google-gis[data-status='busy'] .google-gis__face {
+  opacity: 0.7;
+}
+.google-gis[data-status='busy'] .google-gis__slot,
+.google-gis[data-status='failed'] .google-gis__slot {
+  pointer-events: none;
+}
