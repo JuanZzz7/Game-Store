@@ -144,6 +144,39 @@ export async function signInWithGoogle(): Promise<{ error: Error | null }> {
   }
 }
 
+/**
+ * Inicia sesión con el ID token que entrega el botón de Google en nuestra propia página.
+ * `rawNonce` es el valor original cuyo hash SHA-256 se le pasó a Google.
+ */
+export async function signInWithGoogleIdToken(
+  idToken: string,
+  rawNonce: string
+): Promise<{ user: User | null; error: Error | null }> {
+  if (!supabase) {
+    return { user: null, error: new Error('Supabase no está configurado. Revisa tu archivo .env.local') }
+  }
+
+  // Igual que en el flujo por redirección: todo inicio con Google pasa por la verificación 2FA.
+  window.sessionStorage.setItem('game_store_pending_2fa', 'true')
+  window.sessionStorage.setItem('game_store_auth_provider', 'google')
+
+  try {
+    const { data, error } = await supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+      nonce: rawNonce
+    })
+    if (error) {
+      window.sessionStorage.removeItem('game_store_pending_2fa')
+      return { user: null, error: new Error(error.message) }
+    }
+    return { user: data.user, error: null }
+  } catch (err) {
+    window.sessionStorage.removeItem('game_store_pending_2fa')
+    return { user: null, error: err instanceof Error ? err : new Error(String(err)) }
+  }
+}
+
 export async function signOutUser(): Promise<{ error: Error | null }> {
   if (typeof window !== 'undefined') {
     window.sessionStorage.removeItem('game_store_pending_2fa')
